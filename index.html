@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a13">
+  <meta name="description" content="Feliz 2027 — 1 de 365 dias. Animação de partículas criada em JavaScript e Canvas para Instagram.">
+  <title>Feliz 2027 · 1 de 365 dias</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#dce6f8;background:#060a13}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:40px 24px;display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start}
+    aside{position:sticky;top:40px}h1{font-size:36px;letter-spacing:-1px;color:#efc77a;margin:0 0 16px}p{color:#9cabc2;line-height:1.7}
+    .eyebrow{font:12px monospace;letter-spacing:2px;color:#6ee7b7}.controls{display:grid;gap:10px;margin:28px 0 20px}
+    button,a.download{padding:13px 16px;border:1px solid #30415c;border-radius:8px;color:#dce6f8;background:#101b2c;text-decoration:none;font:inherit;cursor:pointer;text-align:left}
+    button[aria-pressed=true]{border-color:#efc77a;color:#efc77a}button:hover,a:hover{background:#1b2b42}button:focus-visible,a:focus-visible{outline:2px solid #6ee7b7;outline-offset:4px}
+    a.download{display:block;background:#efc77a;color:#101722;text-align:center;font-weight:600}a.download:hover{background:#f6dba8}small{display:block;line-height:1.7;color:#7d91ad;margin-top:18px}
+    figure{margin:0;display:grid;justify-items:center;gap:12px}canvas{display:block;width:100%;height:auto;max-height:85vh;object-fit:contain}figcaption{font:12px monospace;color:#7d91ad}
+    @media(max-width:700px){main{grid-template-columns:1fr;gap:28px;padding:24px 18px}aside{position:static}h1{font-size:30px}.controls{grid-template-columns:1fr 1fr}.controls button:last-child{grid-column:1/-1}canvas{max-height:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <aside>
+    <p class="eyebrow">UM NOVO CICLO</p>
+    <h1>Feliz 2027.</h1>
+    <p>1 de 365 dias.<br>Um novo ano. Infinitas possibilidades.</p>
+    <div class="controls" aria-label="Controles da animação">
+      <button id="feed" aria-pressed="true">Feed · 4:5</button>
+      <button id="stories" aria-pressed="false">Stories/Reels · 9:16</button>
+      <button id="replay">Recomeçar animação</button>
+      <button id="pause">Pausar</button>
+    </div>
+    <a class="download" id="download" href="videos/feed-4x5.mp4" download>Baixar MP4 · Feed</a>
+    <small id="details">1080 × 1350 · 16 segundos · 30 fps · sem áudio</small>
+    <small>JavaScript + Canvas. Composição própria para cada formato, com partículas de caracteres e terminal animado.</small>
+  </aside>
+  <figure>
+    <canvas id="scene" role="img" aria-label="Caracteres se juntam para formar Feliz 2027, com a mensagem 1 de 365 dias e uma janela de código animada."></canvas>
+    <figcaption id="caption">FEED / 4:5</figcaption>
+  </figure>
+</main>
+<script src="src/feed.js"></script><script>const feedEngine=NewYear;</script>
+<script src="src/stories.js"></script>
+<script>
+  const engines={feed:feedEngine,stories:NewYear};
+  const canvas=document.getElementById('scene');
+  const makeCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let scene,start=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed=paused?12:0,selected='feed';
+  function choose(format){
+    selected=format;scene=engines[format].create(canvas,makeCanvas,1.5);elapsed=paused?12:0;start=performance.now();
+    document.getElementById('feed').setAttribute('aria-pressed',String(format==='feed'));
+    document.getElementById('stories').setAttribute('aria-pressed',String(format==='stories'));
+    const isFeed=format==='feed',download=document.getElementById('download');
+    download.href=isFeed?'videos/feed-4x5.mp4':'videos/stories-reels-9x16.mp4';download.textContent=isFeed?'Baixar MP4 · Feed':'Baixar MP4 · Stories/Reels';
+    document.getElementById('details').textContent=(isFeed?'1080 × 1350':'1080 × 1920')+' · 16 segundos · 30 fps · sem áudio';
+    document.getElementById('caption').textContent=isFeed?'FEED / 4:5':'STORIES E REELS / 9:16';
+    scene.frame(elapsed);
+  }
+  const pause=document.getElementById('pause');pause.textContent=paused?'Reproduzir':'Pausar';
+  pause.onclick=()=>{if(!paused){elapsed=(performance.now()-start)/1000;paused=true}else{start=performance.now()-elapsed*1000;paused=false}pause.textContent=paused?'Reproduzir':'Pausar'};
+  document.getElementById('replay').onclick=()=>{elapsed=0;start=performance.now();scene.frame(0)};
+  for(const format of Object.keys(engines))document.getElementById(format).onclick=()=>choose(format);
+  choose('feed');
+  function loop(now){if(!paused)scene.frame(Math.min((now-start)/1000,scene.duration));requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body></html>
